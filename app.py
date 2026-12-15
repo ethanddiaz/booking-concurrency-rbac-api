@@ -233,113 +233,186 @@ _CONSOLE_HTML = """<!DOCTYPE html>
   <title>Booking, RBAC &amp; Concurrency Control Console</title>
   <style>
     :root {
-      --bg-canvas: #090D16;
-      --bg-card: #121A2E;
-      --bg-elevated: #17213B;
-      --bg-input: #0D1424;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text-primary: #F1F5F9;
-      --text-secondary: #94A3B8;
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-heading: #0F172A;
+      --text-body: #475569;
       --text-muted: #64748B;
-      --emerald: #10B981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --cyan: #38BDF8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
-      --gold: #F2C811;
-      --gold-soft: rgba(242, 200, 17, 0.14);
-      --rose: #F43F5E;
-      --rose-soft: rgba(244, 63, 94, 0.14);
-      --radius: 12px;
+      --indigo: #4F46E5;
+      --indigo-hover: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --crimson: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --crimson-border: #FECACA;
+      --role-admin: #7C3AED;
+      --role-admin-bg: #F5F3FF;
+      --role-admin-border: #DDD6FE;
+      --role-staff: #0D9488;
+      --role-staff-bg: #F0FDFA;
+      --role-staff-border: #99F6E4;
+      --role-client: #2563EB;
+      --role-client-bg: #EFF6FF;
+      --role-client-border: #BFDBFE;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
       --radius-sm: 8px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 36%),
-                  radial-gradient(circle at top left, rgba(16, 185, 129, 0.06), transparent 32%),
-                  var(--bg-canvas);
-      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-body);
       line-height: 1.5;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1380px;
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 24px 20px 56px;
-    }
-
-    header {
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+      gap: 14px;
     }
 
-    .brand-title {
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .brand-badge {
-      background: linear-gradient(135deg, var(--cyan-soft), var(--emerald-soft));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
     }
 
-    h1 {
-      font-size: 22px;
+    .brand h1 {
+      font-size: 17px;
       font-weight: 700;
+      color: var(--text-heading);
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      color: var(--text-secondary);
-      font-size: 13px;
-      margin-top: 2px;
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .header-actions {
+    .topbar-controls {
       display: flex;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
+    .session-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-heading);
+    }
+
+    .role-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .switch-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-body);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .switch-btn:hover {
+      background: #FFFFFF;
+      color: var(--text-heading);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .switch-btn.active-admin { background: var(--role-admin); color: #FFFFFF; }
+    .switch-btn.active-staff { background: var(--role-staff); color: #FFFFFF; }
+    .switch-btn.active-client { background: var(--role-client); color: #FFFFFF; }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
+      background: #FFFFFF;
+      color: var(--text-heading);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
       text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
+      border-color: #94A3B8;
+      background: #F8FAFC;
       transform: translateY(-1px);
-      border-color: var(--cyan);
     }
 
     .btn:disabled {
@@ -348,231 +421,409 @@ _CONSOLE_HTML = """<!DOCTYPE html>
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #0EA5E9, #0284C7);
-      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--indigo);
+      border-color: var(--indigo);
       color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--indigo-hover);
+      border-color: var(--indigo-hover);
     }
 
     .btn-emerald {
       background: var(--emerald-soft);
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: var(--emerald-border);
       color: var(--emerald);
     }
 
-    .btn-gold {
-      background: var(--gold-soft);
-      border-color: rgba(242, 200, 17, 0.45);
-      color: var(--gold);
+    .btn-emerald:hover:not(:disabled) {
+      background: #D1FAE5;
+      border-color: var(--emerald);
     }
 
-    .btn-rose {
-      background: var(--rose-soft);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: var(--rose);
+    .btn-crimson {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .btn-crimson:hover:not(:disabled) {
+      background: #FEE2E2;
+      border-color: var(--crimson);
     }
 
     .btn-sm {
       padding: 5px 10px;
       font-size: 12px;
+      border-radius: 6px;
     }
 
-    /* Telemetry Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
     }
 
-    .kpi-card {
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-admin { background: var(--role-admin-bg); color: var(--role-admin); border-color: var(--role-admin-border); }
+    .pill-staff { background: var(--role-staff-bg); color: var(--role-staff); border-color: var(--role-staff-border); }
+    .pill-client { background: var(--role-client-bg); color: var(--role-client); border-color: var(--role-client-border); }
+    .pill-anon { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
+
+    .pill-open { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .pill-full { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border); }
+    .pill-pending { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .pill-confirmed { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .pill-completed { background: var(--indigo-soft); color: var(--indigo); border-color: #C7D2FE; }
+    .pill-cancelled { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border); }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 56px;
+    }
+
+    /* Compact Horizontal Metrics Bar */
+    .metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metrics-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-body);
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .stat-pill strong {
+      color: var(--text-heading);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Collapsible Custom Auth Drawer */
+    .auth-drawer {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      position: relative;
-      overflow: hidden;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      display: none;
     }
 
-    .kpi-label {
-      font-size: 12px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 600;
+    .auth-drawer.open {
+      display: block;
     }
 
-    .kpi-value {
-      font-size: 28px;
-      font-weight: 800;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .kpi-cyan { color: var(--cyan); }
-    .kpi-emerald { color: var(--emerald); }
-    .kpi-rose { color: var(--rose); }
-    .kpi-gold { color: var(--gold); }
-
-    /* Two-column top workbench */
-    .workbench-grid {
+    .auth-grid {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 18px;
-      margin-bottom: 22px;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .auth-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-heading);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* 2-Column 65% / 35% SaaS Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
     }
 
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
     .card-title {
       font-size: 15px;
       font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Service Filter Tabs */
+    .service-tabs {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .service-tab {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-body);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .service-tab:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .service-tab.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+    }
+
+    /* Visual Time-Slot Calendar Grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+
+    .slot-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .slot-card:hover {
+      border-color: #C7D2FE;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .slot-card.is-full {
+      background: #FAFAFA;
+      border-color: var(--border);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
     }
 
-    .pill {
+    .slot-id-ver {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
+      gap: 6px;
       font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ver-badge {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .slot-service {
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      border: 1px solid transparent;
-    }
-
-    .pill-admin { background: var(--gold-soft); color: var(--gold); border-color: rgba(242, 200, 17, 0.35); }
-    .pill-staff { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
-    .pill-client { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
-    .pill-anon { background: rgba(100, 116, 139, 0.16); color: var(--text-secondary); border-color: var(--border); }
-
-    .pill-open { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
-    .pill-full { background: var(--rose-soft); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
-    .pill-pending { background: var(--gold-soft); color: var(--gold); border-color: rgba(242, 200, 17, 0.35); }
-    .pill-confirmed { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
-    .pill-completed { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
-    .pill-cancelled { background: var(--rose-soft); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
-
-    .role-buttons {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .role-btn {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .role-btn:hover { border-color: var(--cyan); }
-    .role-btn strong { display: block; font-size: 13px; }
-    .role-btn span { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-
-    .token-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 12px;
-      margin-bottom: 12px;
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    .token-preview {
-      color: var(--cyan);
-      word-break: break-all;
-      font-size: 11px;
+      color: var(--text-heading);
       margin-top: 4px;
+      line-height: 1.3;
     }
 
-    .form-row {
+    .slot-time {
+      font-size: 12px;
+      color: var(--text-body);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-capacity {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cap-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cap-track {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cap-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .cap-fill.warn { background: var(--amber); }
+    .cap-fill.full { background: var(--crimson); }
+
+    /* Admin / Staff Management Bar */
+    .manage-drawer {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .manage-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .manage-box h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 8px;
     }
 
-    input, select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 13px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--cyan);
-    }
-
-    .sandbox-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .console-log {
-      background: #060910;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      height: 215px;
-      overflow-y: auto;
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    .log-line {
-      padding: 3px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.08);
-    }
-
-    .log-ok { color: var(--emerald); }
-    .log-warn { color: var(--gold); }
-    .log-err { color: var(--rose); }
-    .log-info { color: var(--cyan); }
-
-    /* Tables */
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
+    /* Bookings Lifecycle Table */
     .table-wrap {
       overflow-x: auto;
     }
@@ -587,314 +838,445 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       text-align: left;
       padding: 10px 10px;
       font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-strong);
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-canvas);
       white-space: nowrap;
     }
 
     td {
-      padding: 10px 10px;
+      padding: 11px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
+      color: var(--text-body);
     }
 
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F8FAFC; }
+
+    /* Right Column: Concurrency Simulator */
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .cap-bar-wrap {
-      width: 90px;
-      height: 6px;
-      background: rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
+    .sim-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
-    .cap-bar {
-      height: 100%;
-      background: var(--emerald);
-      transition: width 0.2s ease;
-    }
-
-    .cap-bar.full { background: var(--rose); }
-
-    .inline-forms {
+    .thread-matrix {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 12px;
     }
 
-    .mini-panel {
-      background: var(--bg-input);
+    .thread-tile {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
+      background: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
     }
 
-    .mini-panel h3 {
+    .thread-tile.won {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .thread-tile.blocked {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .sim-summary {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
       font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-heading);
+      border: 1px solid var(--border);
+    }
+
+    .sim-summary.ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .rbac-result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: none;
+    }
+
+    .rbac-result.show { display: block; }
+    .rbac-result.enforced {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    /* Vertical Audit Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -19px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+
+    .timeline-dot.dot-ok { background: var(--emerald); }
+    .timeline-dot.dot-err { background: var(--crimson); }
+    .timeline-dot.dot-warn { background: var(--amber); }
+
+    .timeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-action {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .timeline-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .timeline-detail {
+      font-size: 12px;
+      color: var(--text-body);
+      margin-top: 3px;
+    }
+
+    .timeline-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
     .toast {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 12px 16px;
+      right: 22px;
+      bottom: 22px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 11px 16px;
       font-size: 13px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      z-index: 50;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      z-index: 60;
       display: none;
-      max-width: 420px;
+      max-width: 400px;
+      border-left: 4px solid var(--indigo);
     }
 
-    @media (max-width: 980px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .workbench-grid { grid-template-columns: 1fr; }
-      .inline-forms { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+      .manage-drawer { grid-template-columns: 1fr; }
+      .auth-grid { grid-template-columns: 1fr; }
+      .auth-fields { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .role-buttons { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 12px 14px; }
+      .page-shell { padding: 14px 14px 48px; }
+      .thread-matrix { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <div class="brand-title">
-          <span class="brand-badge">FastAPI · SQLite WAL · Optimistic CAS</span>
-          <h1>Booking, RBAC &amp; Concurrency Control Console</h1>
+  <!-- Top Sticky Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
         </div>
-        <p class="subtitle">
-          JWT HS256 Auth · Least-Privilege RBAC · Strict Finite State Machine · Atomic Double-Booking Guard
-        </p>
+        <div>
+          <h1>Booking, RBAC &amp; Concurrency Control Console</h1>
+          <div class="brand-sub">HS256 JWT Auth · Optimistic Version CAS · Finite State Machine</div>
+        </div>
       </div>
-      <div class="header-actions">
-        <a class="btn" href="/docs" target="_blank" rel="noopener">OpenAPI / Swagger Docs</a>
-        <button class="btn" onclick="refreshAll()">Refresh State</button>
-      </div>
-    </header>
 
-    <!-- 1. Live System Telemetry Strip -->
-    <section class="kpi-grid" aria-label="Live System Telemetry">
-      <div class="kpi-card">
-        <div class="kpi-label">Open Slots</div>
-        <div class="kpi-value kpi-emerald" id="kpi-open-slots">-</div>
-        <div class="kpi-sub" id="kpi-full-slots">Full slots: -</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Confirmed Bookings</div>
-        <div class="kpi-value kpi-cyan" id="kpi-confirmed-bookings">-</div>
-        <div class="kpi-sub" id="kpi-active-bookings">Active (Pending+Confirmed): -</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Concurrency Conflicts Blocked (409)</div>
-        <div class="kpi-value kpi-rose" id="kpi-conflicts">-</div>
-        <div class="kpi-sub">Optimistic version CAS + BEGIN IMMEDIATE</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Audit Events Logged</div>
-        <div class="kpi-value kpi-gold" id="kpi-audit-events">-</div>
-        <div class="kpi-sub" id="kpi-users">Registered accounts: -</div>
-      </div>
-    </section>
-
-    <!-- 2. Auth Switcher & Recruiter Sandbox -->
-    <section class="workbench-grid">
-      <!-- Auth & Role Panel -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">One-Click Role Switcher &amp; JWT Auth</div>
+      <div class="topbar-controls">
+        <div class="session-chip">
+          <span id="active-user-label">Not signed in</span>
           <span class="pill pill-anon" id="active-role-pill">ANONYMOUS</span>
         </div>
 
-        <div class="role-buttons">
-          <button class="role-btn" onclick="quickLogin('admin@demo.com', 'Admin123!')">
-            <strong style="color: var(--gold);">ADMIN</strong>
-            <span>admin@demo.com<br/>Admin123!</span>
-          </button>
-          <button class="role-btn" onclick="quickLogin('staff@demo.com', 'Staff123!')">
-            <strong style="color: var(--cyan);">STAFF</strong>
-            <span>staff@demo.com<br/>Staff123!</span>
-          </button>
-          <button class="role-btn" onclick="quickLogin('client@demo.com', 'Client123!')">
-            <strong style="color: var(--emerald);">CLIENT</strong>
-            <span>client@demo.com<br/>Client123!</span>
-          </button>
+        <div class="role-switcher" role="group" aria-label="One-click role switcher">
+          <button class="switch-btn" id="sw-admin" onclick="quickLogin('admin@demo.com', 'Admin123!')">Switch to Admin</button>
+          <button class="switch-btn" id="sw-staff" onclick="quickLogin('staff@demo.com', 'Staff123!')">Switch to Staff</button>
+          <button class="switch-btn" id="sw-client" onclick="quickLogin('client@demo.com', 'Client123!')">Switch to Client</button>
         </div>
 
-        <div class="token-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="active-user-label">Not signed in</span>
-            <button class="btn btn-sm" onclick="logout()">Sign Out</button>
-          </div>
-          <div class="token-preview mono" id="jwt-preview">No active JWT token</div>
-          <div style="color: var(--text-muted); margin-top: 6px; font-size: 11px;" id="role-permissions-text">
-            Permissions: Browse public services &amp; open time slots.
-          </div>
-        </div>
+        <button class="btn btn-sm" onclick="toggleAuthDrawer()">Custom Auth</button>
+        <button class="btn btn-sm" onclick="logout()" id="signout-btn" style="display:none;">Sign Out</button>
+        <a class="btn btn-sm btn-primary" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+      </div>
+    </div>
+  </header>
 
-        <div class="form-row">
-          <input type="email" id="custom-email" placeholder="Email (login or register)" />
-          <input type="password" id="custom-password" placeholder="Password (min 6 chars)" />
+  <main class="page-shell">
+    <!-- Compact Horizontal Metrics Bar -->
+    <section class="metrics-strip" aria-label="Live System Telemetry">
+      <div class="metrics-pills">
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--emerald);"></span>
+          <span>Open Slots</span>
+          <strong class="tabular" id="kpi-open-slots">-</strong>
+          <span style="color:var(--text-muted);" id="kpi-full-slots">(- full)</span>
         </div>
-        <div class="form-row">
-          <input type="text" id="custom-name" placeholder="Full Name (for Register)" />
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="customLogin()">Login</button>
-            <button class="btn btn-emerald" style="flex:1;" onclick="customRegister()">Register Client</button>
-          </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--indigo);"></span>
+          <span>Active Bookings</span>
+          <strong class="tabular" id="kpi-active-bookings">-</strong>
+          <span style="color:var(--text-muted);" id="kpi-confirmed-bookings">(- confirmed)</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--crimson);"></span>
+          <span>Blocked 409 Collisions</span>
+          <strong class="tabular" id="kpi-conflicts" style="color:var(--crimson);">-</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--amber);"></span>
+          <span>Audit Logs</span>
+          <strong class="tabular" id="kpi-audit-events">-</strong>
         </div>
       </div>
 
-      <!-- Concurrency & RBAC Test Lab -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Interactive Concurrency &amp; RBAC Test Lab</div>
-          <span class="pill pill-confirmed">Recruiter Sandbox</span>
-        </div>
-
-        <div class="form-row" style="grid-template-columns: 1.5fr 1fr; margin-bottom: 10px;">
-          <select id="collision-slot-select" aria-label="Target 1-capacity slot for race test"></select>
-          <button class="btn btn-sm" onclick="spawnCollisionSlot()">+ Spawn Fresh 1-Cap Slot (Admin/Staff)</button>
-        </div>
-
-        <div class="sandbox-actions">
-          <button class="btn btn-gold" onclick="simulateDoubleBooking()">
-            ⚡ Simulate Concurrent Double-Booking (10 Parallel Threads)
-          </button>
-          <button class="btn btn-rose" onclick="testRbacBoundary()">
-            🛡️ Test RBAC Boundary (Client -&gt; POST /api/services)
-          </button>
-        </div>
-
-        <div class="console-log" id="lab-console">
-          <div class="log-line log-info">[READY] Click "Simulate Concurrent Double-Booking" to fire 10 parallel Promise.all() POST /api/bookings calls against a 1-capacity slot.</div>
-        </div>
+      <div class="session-meta">
+        <span class="mono" id="jwt-preview" style="font-size:11px;">JWT: Anonymous</span>
+        <button class="btn btn-xs" onclick="refreshAll()">Refresh</button>
       </div>
     </section>
 
-    <!-- 3. Live Slots, Bookings, Services & Audit Trail -->
-    <section class="stack">
-      <!-- Time Slots Manager -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Bookable Time Slots &amp; Optimistic Lock Versions</div>
-          <span style="font-size:12px; color: var(--text-secondary);">Atomic CAS prevents booked_count &gt; capacity</span>
+    <!-- Optional Custom Login / Register Drawer -->
+    <section class="auth-drawer" id="auth-drawer" aria-label="Custom Authentication">
+      <div class="auth-grid">
+        <div class="auth-fields">
+          <div>
+            <label class="field-label" for="custom-email">Email</label>
+            <input type="email" id="custom-email" placeholder="user@example.com" />
+          </div>
+          <div>
+            <label class="field-label" for="custom-password">Password</label>
+            <input type="password" id="custom-password" placeholder="Min 6 characters" />
+          </div>
+          <div>
+            <label class="field-label" for="custom-name">Full Name (Registration)</label>
+            <input type="text" id="custom-name" placeholder="Aria Chen" />
+          </div>
         </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Slot ID</th>
-                <th>Service</th>
-                <th>Window (UTC)</th>
-                <th>Capacity</th>
-                <th>Version</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="slots-tbody"></tbody>
-          </table>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="customLogin()">Sign In</button>
+          <button class="btn btn-emerald" onclick="customRegister()">Register Client</button>
         </div>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:var(--text-muted);" id="role-permissions-text">
+        Permissions: Browse public services &amp; open time slots.
+      </div>
+    </section>
 
-        <div class="inline-forms" id="admin-staff-forms">
-          <div class="mini-panel">
-            <h3>Create Service (ADMIN only)</h3>
-            <div class="form-row">
-              <input type="text" id="new-svc-name" placeholder="Service name" />
-              <input type="number" id="new-svc-duration" placeholder="Duration (min)" value="45" />
+    <!-- 2-Column Workspace: Left 65% / Right 35% -->
+    <div class="workspace">
+      <!-- LEFT COLUMN (65%): Visual Time-Slot Calendar Grid & Bookings Board -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Time-Slot Calendar &amp; Capacity Availability</div>
+              <div class="card-subtitle">Filter by service, inspect optimistic lock versions, and book open slots atomically</div>
             </div>
-            <div class="form-row">
-              <input type="text" id="new-svc-desc" placeholder="Description" />
-              <div style="display:flex; gap:8px;">
-                <input type="number" id="new-svc-price" placeholder="Price ($)" value="150" step="10" />
-                <button class="btn btn-gold btn-sm" onclick="createService()">Create</button>
+            <span class="pill pill-open" id="calendar-count-pill">0 slots</span>
+          </div>
+
+          <div class="service-tabs" id="service-tabs" role="tablist" aria-label="Filter slots by service"></div>
+
+          <div class="slots-grid" id="slots-grid"></div>
+
+          <!-- Admin / Staff Inline Provisioning -->
+          <div class="manage-drawer">
+            <div class="manage-box">
+              <h3>
+                <span>Create Service</span>
+                <span class="pill pill-admin">ADMIN only</span>
+              </h3>
+              <div class="form-pair">
+                <input type="text" id="new-svc-name" placeholder="Service name" />
+                <input type="number" id="new-svc-duration" placeholder="Min" value="45" min="5" />
+              </div>
+              <div class="form-pair" style="margin-bottom:0;">
+                <input type="text" id="new-svc-desc" placeholder="Short description" />
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="new-svc-price" placeholder="Price" value="150" step="10" />
+                  <button class="btn btn-sm btn-primary" onclick="createService()">Create</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="manage-box">
+              <h3>
+                <span>Create Time Slot</span>
+                <span class="pill pill-staff">ADMIN / STAFF</span>
+              </h3>
+              <div class="form-pair">
+                <select id="new-slot-service"></select>
+                <input type="number" id="new-slot-capacity" placeholder="Capacity" value="1" min="1" />
+              </div>
+              <div class="form-pair" style="margin-bottom:0;">
+                <input type="datetime-local" id="new-slot-start" />
+                <button class="btn btn-sm btn-primary" onclick="createSlot()">Add Slot</button>
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="mini-panel">
-            <h3>Create Time Slot (ADMIN / STAFF)</h3>
-            <div class="form-row">
-              <select id="new-slot-service"></select>
-              <input type="number" id="new-slot-capacity" placeholder="Capacity" value="1" min="1" />
+        <!-- Bookings Lifecycle Table -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Bookings Lifecycle Board</div>
+              <div class="card-subtitle">Strict FSM: PENDING &rarr; CONFIRMED &rarr; COMPLETED | CANCELLED (releases slot capacity)</div>
             </div>
-            <div class="form-row">
-              <input type="datetime-local" id="new-slot-start" />
-              <button class="btn btn-primary btn-sm" onclick="createSlot()">Add Slot</button>
+            <span class="pill pill-anon" id="bookings-scope-pill">Sign in to inspect</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Service</th>
+                  <th>Client</th>
+                  <th>Slot</th>
+                  <th>State</th>
+                  <th>Lifecycle Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (35%): Concurrency Simulator & Live Audit Timeline -->
+      <aside class="col-stack">
+        <!-- Concurrency Collision Simulator -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Concurrency &amp; RBAC Sandbox</div>
+              <div class="card-subtitle">Verify atomic CAS race defense &amp; 403 boundary checks</div>
+            </div>
+            <span class="pill pill-completed">Live Test</span>
+          </div>
+
+          <div class="sim-controls">
+            <div class="sim-row">
+              <select id="collision-slot-select" aria-label="Target slot for race simulation"></select>
+              <button class="btn btn-sm" onclick="spawnCollisionSlot()" title="Create a fresh 1-capacity slot">+ 1-Cap</button>
+            </div>
+            <button class="btn btn-primary" onclick="simulateDoubleBooking()">
+              Run 10-Thread Booking Race
+            </button>
+            <button class="btn btn-crimson" onclick="testRbacBoundary()">
+              Test RBAC 403 Guard (Client &rarr; POST /api/services)
+            </button>
+          </div>
+
+          <div class="sim-summary tabular" id="sim-summary">
+            Ready to dispatch 10 parallel <span class="mono">POST /api/bookings</span> requests via <span class="mono">Promise.all()</span>.
+          </div>
+
+          <div class="thread-matrix" id="thread-matrix"></div>
+
+          <div class="rbac-result" id="rbac-result"></div>
+        </section>
+
+        <!-- Vertical Audit Timeline -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Live Audit Timeline</div>
+              <div class="card-subtitle">Immutable log of state transitions &amp; blocked 409 collisions</div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Bookings & Finite State Machine Manager -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Bookings &amp; Finite State Machine Transitions</div>
-          <span style="font-size:12px; color: var(--text-secondary);">
-            PENDING -&gt; CONFIRMED -&gt; COMPLETED | CANCELLED (releases slot capacity)
-          </span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Booking ID</th>
-                <th>Service</th>
-                <th>Client</th>
-                <th>Slot</th>
-                <th>State</th>
-                <th>FSM Transitions</th>
-              </tr>
-            </thead>
-            <tbody id="bookings-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Live Audit Trail -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Immutable Audit Trail</div>
-          <span style="font-size:12px; color: var(--text-secondary);">Every booking mutation &amp; blocked 409 collision</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Timestamp</th>
-                <th>Actor</th>
-                <th>Role</th>
-                <th>Action</th>
-                <th>Transition</th>
-                <th>Detail</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </div>
+          <div class="timeline" id="audit-timeline"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
 
   <div class="toast" id="toast"></div>
 
@@ -906,6 +1288,7 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       slots: [],
       bookings: [],
       telemetry: null,
+      selectedServiceId: "ALL",
     };
 
     const ROLE_PERMISSIONS = {
@@ -916,20 +1299,16 @@ _CONSOLE_HTML = """<!DOCTYPE html>
 
     function showToast(message, tone = "info") {
       const el = document.getElementById("toast");
-      const colors = { ok: "#10B981", err: "#F43F5E", warn: "#F2C811", info: "#38BDF8" };
-      el.style.borderColor = colors[tone] || colors.info;
+      const colors = { ok: "#059669", err: "#DC2626", warn: "#D97706", info: "#4F46E5" };
+      el.style.borderLeftColor = colors[tone] || colors.info;
       el.textContent = message;
       el.style.display = "block";
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => { el.style.display = "none"; }, 4000);
     }
 
-    function appendLabLog(text, cls = "log-info") {
-      const box = document.getElementById("lab-console");
-      const line = document.createElement("div");
-      line.className = "log-line " + cls;
-      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
-      box.prepend(line);
+    function toggleAuthDrawer() {
+      document.getElementById("auth-drawer").classList.toggle("open");
     }
 
     function authHeaders(extra = {}) {
@@ -947,6 +1326,16 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function formatUtcWindow(startIso, endIso) {
+      const s = new Date(startIso);
+      const e = new Date(endIso);
+      if (Number.isNaN(s.getTime())) return escapeHtml(startIso);
+      const dateStr = s.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      const sTime = s.toISOString().slice(11, 16);
+      const eTime = Number.isNaN(e.getTime()) ? "" : e.toISOString().slice(11, 16);
+      return `${dateStr} · ${sTime}${eTime ? "–" + eTime : ""} UTC`;
     }
 
     function saveSession(token, user) {
@@ -967,22 +1356,39 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       const label = document.getElementById("active-user-label");
       const preview = document.getElementById("jwt-preview");
       const perms = document.getElementById("role-permissions-text");
+      const signoutBtn = document.getElementById("signout-btn");
+      const scopePill = document.getElementById("bookings-scope-pill");
+
+      ["sw-admin", "sw-staff", "sw-client"].forEach(id => {
+        document.getElementById(id).className = "switch-btn";
+      });
 
       if (!state.user || !state.token) {
         pill.className = "pill pill-anon";
         pill.textContent = "ANONYMOUS";
         label.textContent = "Not signed in";
-        preview.textContent = "No active JWT token";
+        preview.textContent = "JWT: Anonymous";
         perms.textContent = "Permissions: Browse public services & open time slots.";
+        signoutBtn.style.display = "none";
+        scopePill.className = "pill pill-anon";
+        scopePill.textContent = "Sign in to inspect";
         return;
       }
 
       const role = state.user.role;
       pill.className = "pill " + (role === "ADMIN" ? "pill-admin" : role === "STAFF" ? "pill-staff" : "pill-client");
       pill.textContent = role;
-      label.textContent = `${state.user.full_name} (${state.user.email})`;
-      preview.textContent = `JWT: ${state.token.slice(0, 44)}...${state.token.slice(-14)}`;
+      label.textContent = state.user.email;
+      preview.textContent = `JWT: ${state.token.slice(0, 22)}...${state.token.slice(-10)}`;
       perms.textContent = ROLE_PERMISSIONS[role] || "";
+      signoutBtn.style.display = "inline-flex";
+
+      if (role === "ADMIN") document.getElementById("sw-admin").classList.add("active-admin");
+      if (role === "STAFF") document.getElementById("sw-staff").classList.add("active-staff");
+      if (role === "CLIENT") document.getElementById("sw-client").classList.add("active-client");
+
+      scopePill.className = "pill " + (role === "CLIENT" ? "pill-client" : "pill-completed");
+      scopePill.textContent = role === "CLIENT" ? "My Bookings Only" : "All Bookings (Org)";
     }
 
     async function quickLogin(email, password) {
@@ -997,7 +1403,7 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         return null;
       }
       saveSession(data.access_token, data.user);
-      showToast(`Signed in as ${data.user.role}: ${data.user.email}`, "ok");
+      showToast(`Active session: ${data.user.role} (${data.user.email})`, "ok");
       await refreshAll();
       return data;
     }
@@ -1025,7 +1431,7 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         showToast(`Register failed (${res.status}): ${data.detail}`, "err");
         return;
       }
-      showToast(`Registered CLIENT ${data.email}. Logging in...`, "ok");
+      showToast(`Registered CLIENT ${data.email}. Signing in...`, "ok");
       await quickLogin(email, password);
     }
 
@@ -1042,13 +1448,12 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       const t = await res.json();
       state.telemetry = t;
       document.getElementById("kpi-open-slots").textContent = t.open_slots;
-      document.getElementById("kpi-full-slots").textContent = `Full slots: ${t.full_slots}`;
-      document.getElementById("kpi-confirmed-bookings").textContent = t.confirmed_bookings;
-      document.getElementById("kpi-active-bookings").textContent = `Active (Pending+Confirmed): ${t.active_bookings}`;
+      document.getElementById("kpi-full-slots").textContent = `(${t.full_slots} full)`;
+      document.getElementById("kpi-active-bookings").textContent = t.active_bookings;
+      document.getElementById("kpi-confirmed-bookings").textContent = `(${t.confirmed_bookings} confirmed)`;
       document.getElementById("kpi-conflicts").textContent = t.blocked_conflicts_409;
       document.getElementById("kpi-audit-events").textContent = t.total_audit_events;
-      document.getElementById("kpi-users").textContent = `Registered accounts: ${t.total_users}`;
-      renderAuditLogs(t.recent_audit_logs || []);
+      renderAuditTimeline(t.recent_audit_logs || []);
     }
 
     async function fetchServices() {
@@ -1059,13 +1464,32 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       select.innerHTML = state.services
         .map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${s.duration_minutes}m · $${s.price})</option>`)
         .join("");
+      renderServiceTabs();
+    }
+
+    function renderServiceTabs() {
+      const container = document.getElementById("service-tabs");
+      const allBtn = `<button class="service-tab ${state.selectedServiceId === "ALL" ? "active" : ""}" onclick="selectServiceFilter('ALL')">All Services (${state.slots.length})</button>`;
+      const tabs = state.services.map(svc => {
+        const count = state.slots.filter(sl => sl.service_id === svc.id).length;
+        const active = String(state.selectedServiceId) === String(svc.id) ? "active" : "";
+        return `<button class="service-tab ${active}" onclick="selectServiceFilter(${svc.id})">${escapeHtml(svc.name)} · $${svc.price} (${count})</button>`;
+      }).join("");
+      container.innerHTML = allBtn + tabs;
+    }
+
+    function selectServiceFilter(svcId) {
+      state.selectedServiceId = svcId;
+      renderServiceTabs();
+      renderSlotsGrid();
     }
 
     async function fetchSlots() {
       const res = await fetch(`/api/slots?_t=${Date.now()}`);
       if (!res.ok) return;
       state.slots = await res.json();
-      renderSlots();
+      renderServiceTabs();
+      renderSlotsGrid();
       renderCollisionSlotSelector();
     }
 
@@ -1091,7 +1515,11 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       const select = document.getElementById("collision-slot-select");
       const prev = select.value;
       const openSlots = state.slots.filter(s => s.status === "OPEN");
-      const ordered = [...openSlots.filter(s => s.available_spots === 1), ...openSlots.filter(s => s.available_spots !== 1), ...state.slots.filter(s => s.status === "FULL")];
+      const ordered = [
+        ...openSlots.filter(s => s.available_spots === 1),
+        ...openSlots.filter(s => s.available_spots !== 1),
+        ...state.slots.filter(s => s.status === "FULL"),
+      ];
 
       if (ordered.length === 0) {
         select.innerHTML = `<option value="">No slots available</option>`;
@@ -1106,28 +1534,56 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       }
     }
 
-    function renderSlots() {
-      const tbody = document.getElementById("slots-tbody");
-      tbody.innerHTML = state.slots.map(s => {
+    function renderSlotsGrid() {
+      const grid = document.getElementById("slots-grid");
+      const filtered = state.selectedServiceId === "ALL"
+        ? state.slots
+        : state.slots.filter(s => String(s.service_id) === String(state.selectedServiceId));
+
+      document.getElementById("calendar-count-pill").textContent = `${filtered.length} slot${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; padding:20px; text-align:center; color:var(--text-muted); font-size:13px;">No time slots for this service filter yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
         const pct = Math.min(100, Math.round((s.booked_count / s.capacity) * 100));
         const isFull = s.status === "FULL";
+        const fillClass = isFull ? "full" : (pct > 0 ? "warn" : "");
         return `
-          <tr>
-            <td class="mono">#${s.id}</td>
-            <td><strong>${escapeHtml(s.service_name)}</strong></td>
-            <td class="mono" style="font-size:12px;">${escapeHtml(s.start_time.replace("T", " ").replace("+00:00", "Z"))}</td>
-            <td>
-              <span class="mono">${s.booked_count} / ${s.capacity}</span>
-              <div class="cap-bar-wrap"><div class="cap-bar ${isFull ? "full" : ""}" style="width:${pct}%"></div></div>
-            </td>
-            <td class="mono">v${s.version}</td>
-            <td><span class="pill ${isFull ? "pill-full" : "pill-open"}">${s.status}</span></td>
-            <td>
-              <button class="btn btn-sm btn-emerald" ${isFull ? "disabled" : ""} onclick="bookSlot(${s.id})">
-                ${isFull ? "Full" : "Book Slot"}
+          <article class="slot-card ${isFull ? "is-full" : ""}">
+            <div>
+              <div class="slot-top">
+                <div class="slot-id-ver mono">
+                  <span>Slot #${s.id}</span>
+                  <span class="ver-badge">v${s.version}</span>
+                </div>
+                <span class="pill ${isFull ? "pill-full" : "pill-open"}">${s.status}</span>
+              </div>
+              <div class="slot-service">${escapeHtml(s.service_name)}</div>
+              <div class="slot-time tabular">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>${formatUtcWindow(s.start_time, s.end_time)}</span>
+              </div>
+            </div>
+
+            <div class="slot-capacity">
+              <div class="cap-label-row tabular">
+                <span>Capacity</span>
+                <span>${s.booked_count}/${s.capacity} spots (${s.available_spots} left)</span>
+              </div>
+              <div class="cap-track">
+                <div class="cap-fill ${fillClass}" style="width:${pct}%"></div>
+              </div>
+              <button class="btn btn-sm ${isFull ? "" : "btn-primary"}" style="margin-top:6px; width:100%;" ${isFull ? "disabled" : ""} onclick="bookSlot(${s.id})">
+                ${isFull ? "Slot Full" : "Book Slot"}
               </button>
-            </td>
-          </tr>
+            </div>
+          </article>
         `;
       }).join("");
     }
@@ -1135,11 +1591,11 @@ _CONSOLE_HTML = """<!DOCTYPE html>
     function renderBookings() {
       const tbody = document.getElementById("bookings-tbody");
       if (!state.token) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);">Sign in above to view and transition bookings.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted); text-align:center; padding:18px;">Use the role switcher above to sign in as Admin, Staff, or Client and manage bookings.</td></tr>`;
         return;
       }
       if (state.bookings.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);">No bookings found for the active role.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted); text-align:center; padding:18px;">No bookings recorded yet for the active scope.</td></tr>`;
         return;
       }
       const role = state.user?.role;
@@ -1150,46 +1606,67 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         const isTerminal = st === "COMPLETED" || st === "CANCELLED";
         return `
           <tr>
-            <td class="mono">#${b.id}</td>
-            <td>${escapeHtml(b.service_name)}</td>
+            <td class="mono tabular" style="font-weight:700; color:var(--text-heading);">#${b.id}</td>
+            <td style="font-weight:600; color:var(--text-heading);">${escapeHtml(b.service_name)}</td>
             <td>${escapeHtml(b.user_email)}</td>
-            <td class="mono">Slot #${b.slot_id}</td>
+            <td class="mono tabular">Slot #${b.slot_id}</td>
             <td><span class="pill ${stClass}">${st}</span></td>
             <td style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${canConfirmComplete ? `<button class="btn btn-sm btn-primary" ${st !== "PENDING" ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'CONFIRMED')">Confirm</button>` : ""}
-              ${canConfirmComplete ? `<button class="btn btn-sm btn-emerald" ${st !== "CONFIRMED" ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'COMPLETED')">Complete</button>` : ""}
-              <button class="btn btn-sm btn-rose" ${isTerminal ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'CANCELLED')">Cancel</button>
-              ${st === "CANCELLED" ? `<button class="btn btn-sm" title="Test invalid FSM transition (expects 409)" onclick="transitionBooking(${b.id}, 'CONFIRMED')">Test 409</button>` : ""}
+              ${canConfirmComplete ? `<button class="btn btn-xs btn-emerald" ${st !== "PENDING" ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'CONFIRMED')">Confirm</button>` : ""}
+              ${canConfirmComplete ? `<button class="btn btn-xs btn-primary" ${st !== "CONFIRMED" ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'COMPLETED')">Complete</button>` : ""}
+              <button class="btn btn-xs btn-crimson" ${isTerminal ? "disabled" : ""} onclick="transitionBooking(${b.id}, 'CANCELLED')">Cancel</button>
+              ${st === "CANCELLED" ? `<button class="btn btn-xs" title="Verify FSM rejects CANCELLED -> CONFIRMED with 409" onclick="transitionBooking(${b.id}, 'CONFIRMED')">Test 409</button>` : ""}
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    function renderAuditLogs(logs) {
-      const tbody = document.getElementById("audit-tbody");
-      tbody.innerHTML = logs.map(a => `
-        <tr>
-          <td class="mono">#${a.id}</td>
-          <td class="mono" style="font-size:11px;">${escapeHtml(a.timestamp.replace("T", " ").replace("+00:00", "Z"))}</td>
-          <td>${escapeHtml(a.actor_email)}</td>
-          <td><span class="pill pill-anon">${escapeHtml(a.role)}</span></td>
-          <td class="mono" style="font-size:12px;">${escapeHtml(a.action)}</td>
-          <td class="mono" style="font-size:12px;">${a.previous_state ? escapeHtml(a.previous_state) + " -> " : ""}${escapeHtml(a.new_state || "-")}</td>
-          <td style="color:var(--text-secondary); font-size:12px;">${escapeHtml(a.detail)}</td>
-        </tr>
-      `).join("");
+    function renderAuditTimeline(logs) {
+      const container = document.getElementById("audit-timeline");
+      if (logs.length === 0) {
+        container.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">No audit events recorded yet.</div>`;
+        return;
+      }
+      container.innerHTML = logs.map(a => {
+        const dotClass = a.action === "CONCURRENCY_CONFLICT_BLOCKED"
+          ? "dot-err"
+          : a.action === "BOOKING_CREATED" || a.action === "SLOT_CREATED"
+          ? "dot-ok"
+          : a.action === "SYSTEM_SEEDED"
+          ? "dot-warn"
+          : "";
+        const rolePillClass = a.role === "ADMIN" ? "pill-admin" : a.role === "STAFF" ? "pill-staff" : "pill-client";
+        const transitionText = a.previous_state
+          ? `${escapeHtml(a.previous_state)} → ${escapeHtml(a.new_state || "-")}`
+          : (a.new_state ? escapeHtml(a.new_state) : "");
+        return `
+          <div class="timeline-item">
+            <span class="timeline-dot ${dotClass}"></span>
+            <div class="timeline-head">
+              <span class="timeline-action">${escapeHtml(a.action)}</span>
+              <span class="timeline-time mono tabular">${escapeHtml(a.timestamp.replace("T", " ").replace("+00:00", "Z"))}</span>
+            </div>
+            <div class="timeline-detail">${escapeHtml(a.detail)}</div>
+            <div class="timeline-meta">
+              <span class="pill ${rolePillClass}">${escapeHtml(a.role)}</span>
+              <span>${escapeHtml(a.actor_email)}</span>
+              ${transitionText ? `<span class="mono" style="color:var(--text-heading); font-weight:600;">${transitionText}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     async function bookSlot(slotId) {
       if (!state.token) {
-        showToast("Sign in first (e.g. click CLIENT demo button)", "warn");
+        showToast("Switch to Client (or any role) above to book a slot", "warn");
         return;
       }
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({ slot_id: slotId, notes: "Booked from console" }),
+        body: JSON.stringify({ slot_id: slotId, notes: "Booked from SaaS console" }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -1209,15 +1686,14 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       const data = await res.json();
       if (!res.ok) {
         showToast(`${res.status}: ${data.detail}`, "err");
-        appendLabLog(`PATCH /api/bookings/${bookingId}/status -> ${targetStatus} blocked (${res.status}): ${data.detail}`, "log-err");
       } else {
-        showToast(`Booking #${bookingId} -> ${data.status}`, "ok");
+        showToast(`Booking #${bookingId} transitioned to ${data.status}`, "ok");
       }
       await refreshAll();
     }
 
     async function createService() {
-      if (!state.token) return showToast("Sign in as ADMIN first", "warn");
+      if (!state.token) return showToast("Switch to ADMIN first", "warn");
       const name = document.getElementById("new-svc-name").value.trim();
       const description = document.getElementById("new-svc-desc").value.trim() || "Custom technical consultation";
       const duration_minutes = Number(document.getElementById("new-svc-duration").value);
@@ -1240,7 +1716,7 @@ _CONSOLE_HTML = """<!DOCTYPE html>
     }
 
     async function createSlot() {
-      if (!state.token) return showToast("Sign in as ADMIN or STAFF first", "warn");
+      if (!state.token) return showToast("Switch to ADMIN or STAFF first", "warn");
       const service_id = Number(document.getElementById("new-slot-service").value);
       const capacity = Number(document.getElementById("new-slot-capacity").value);
       const rawStart = document.getElementById("new-slot-start").value;
@@ -1255,7 +1731,7 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       if (!res.ok) {
         showToast(`${res.status}: ${data.detail}`, "err");
       } else {
-        showToast(`Created Slot #${data.id} (cap=${data.capacity})`, "ok");
+        showToast(`Created Slot #${data.id} (capacity=${data.capacity})`, "ok");
       }
       await refreshAll();
     }
@@ -1280,34 +1756,40 @@ _CONSOLE_HTML = """<!DOCTYPE html>
       });
       const data = await res.json();
       if (res.ok) {
-        appendLabLog(`Spawned fresh 1-capacity target Slot #${data.id} (${data.service_name}).`, "log-ok");
+        showToast(`Spawned 1-capacity Slot #${data.id}`, "ok");
         await fetchSlots();
         document.getElementById("collision-slot-select").value = String(data.id);
         await fetchTelemetry();
       } else {
-        appendLabLog(`Failed to spawn slot (${res.status}): ${data.detail}`, "log-err");
+        showToast(`Failed to spawn slot (${res.status}): ${data.detail}`, "err");
       }
     }
 
     async function simulateDoubleBooking() {
       let tokenToUse = state.token;
-      let actorLabel = state.user ? `${state.user.email} (${state.user.role})` : "";
       if (!tokenToUse) {
         const res = await quickLogin("client@demo.com", "Client123!");
         if (!res) return;
         tokenToUse = res.access_token;
-        actorLabel = `${res.user.email} (${res.user.role})`;
       }
 
       let slotId = Number(document.getElementById("collision-slot-select").value);
       const targetSlot = state.slots.find(s => s.id === slotId);
       if (!targetSlot || targetSlot.status === "FULL") {
-        appendLabLog("Selected slot is FULL; spawning a fresh 1-capacity slot automatically...", "log-warn");
         await spawnCollisionSlot();
         slotId = Number(document.getElementById("collision-slot-select").value);
       }
 
-      appendLabLog(`Firing 10 parallel POST /api/bookings against Slot #${slotId} as ${actorLabel}...`, "log-info");
+      const matrix = document.getElementById("thread-matrix");
+      const summary = document.getElementById("sim-summary");
+      summary.className = "sim-summary tabular";
+      summary.textContent = `Dispatching 10 parallel requests to Slot #${slotId}...`;
+      matrix.innerHTML = Array.from({ length: 10 }, (_, idx) => `
+        <div class="thread-tile tabular">
+          <span>Thread #${idx + 1}</span>
+          <span>RUNNING...</span>
+        </div>
+      `).join("");
 
       const startedAt = performance.now();
       const requests = Array.from({ length: 10 }, (_, idx) =>
@@ -1320,22 +1802,18 @@ _CONSOLE_HTML = """<!DOCTYPE html>
 
       const results = await Promise.all(requests);
       const elapsedMs = Math.round(performance.now() - startedAt);
-
       const winners = results.filter(r => r.status === 201);
       const conflicts = results.filter(r => r.status === 409);
 
-      results.forEach(r => {
+      matrix.innerHTML = results.map(r => {
         if (r.status === 201) {
-          appendLabLog(`Thread #${r.thread}: 201 CREATED -> Booking #${r.body.id} locked Slot #${slotId}`, "log-ok");
-        } else {
-          appendLabLog(`Thread #${r.thread}: ${r.status} CONFLICT -> ${r.body.detail}`, "log-err");
+          return `<div class="thread-tile won tabular"><span>Thread #${r.thread}</span><span>201 WON (#${r.body.id})</span></div>`;
         }
-      });
+        return `<div class="thread-tile blocked tabular"><span>Thread #${r.thread}</span><span>${r.status} BLOCKED</span></div>`;
+      }).join("");
 
-      appendLabLog(
-        `Race Summary (${elapsedMs}ms): ${winners.length} Winner (201), ${conflicts.length} Blocked (409). Zero overbooking.`,
-        winners.length === 1 && conflicts.length === 9 ? "log-ok" : "log-warn"
-      );
+      summary.className = winners.length === 1 && conflicts.length === 9 ? "sim-summary ok tabular" : "sim-summary tabular";
+      summary.textContent = `Slot #${slotId} Race (${elapsedMs}ms): ${winners.length} Winner (201) · ${conflicts.length} Blocked (409)`;
 
       await refreshAll();
     }
@@ -1352,7 +1830,6 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         clientToken = loginData.access_token;
       }
 
-      appendLabLog("Sending POST /api/services using CLIENT JWT (admin-only endpoint)...", "log-info");
       const res = await fetch("/api/services", {
         method: "POST",
         headers: {
@@ -1367,11 +1844,11 @@ _CONSOLE_HTML = """<!DOCTYPE html>
         }),
       });
       const body = await res.json();
+      const box = document.getElementById("rbac-result");
+      box.className = res.status === 403 ? "rbac-result show enforced" : "rbac-result show";
+      box.innerHTML = `<strong>HTTP ${res.status}</strong> · <span class="mono">POST /api/services</span> as <span class="pill pill-client">CLIENT</span><br/>${escapeHtml(body.detail || JSON.stringify(body))}`;
       if (res.status === 403) {
-        appendLabLog(`RBAC Guard Enforced -> 403 FORBIDDEN: ${body.detail}`, "log-ok");
-        showToast("403 Forbidden verified cleanly!", "ok");
-      } else {
-        appendLabLog(`Unexpected response ${res.status}: ${JSON.stringify(body)}`, "log-err");
+        showToast("RBAC 403 Forbidden guard verified!", "ok");
       }
     }
 
